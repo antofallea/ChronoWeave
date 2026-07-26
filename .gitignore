@@ -1,0 +1,29 @@
+# Python environments and bytecode
+.venv/
+__pycache__/
+*.py[cod]
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# Local persistence experiments
+*.wal
+operations.jsonl
+operations.lock
+snapshot.json
+
+# Document render and editor artifacts
+paper/pdf_render/
+paper/rendered/
+tmp/
+~$*.docx
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
