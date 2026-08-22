@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use ChronoWeave, please cite the accompanying research artifact."
+title: "ChronoWeave: a temporal-evidence vector index for trustworthy AI retrieval"
+version: 0.2.0
+date-released: 2026-08-13
+license: MIT
+authors:
+  - name: "ChronoWeave contributors"
+repository-code: "https://github.com/antofallea/chronoweave"
