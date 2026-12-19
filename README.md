@@ -3,7 +3,17 @@
 <img width="1024" height="559" alt="image" src="https://github.com/user-attachments/assets/66d62c21-f150-4719-bd94-72905dfd63be" />
 
 
-[![CI](https://github.com/antofallea/chronoweave/actions/workflows/ci.yml/badge.svg)](https://github.com/antofallea/chronoweave/actions/workflows/ci.yml)
+<p align="left">
+  <a href="https://github.com/antofallea/ChronoWeave/actions/workflows/ci.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/antofallea/ChronoWeave/ci.yml?style=for-the-badge&label=CI&logo=githubactions" alt="CI" />
+  </a>
+  <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+" />
+  <img src="https://img.shields.io/badge/Core_Deps-Zero-00c835?style=for-the-badge" alt="Zero Core Dependencies" />
+  <a href="https://github.com/antofallea/ChronoWeave/releases">
+    <img src="https://img.shields.io/github/v/release/antofallea/ChronoWeave?style=for-the-badge&color=0ea5e9" alt="Latest Release" />
+  </a>
+  <img src="https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge" alt="MIT License" />
+</p>
 
 **ChronoWeave is a pluggable vector index for AI retrieval where similarity is not enough.** It ranks normalized embeddings with explicit, auditable contributions from semantic similarity, temporal freshness, source-aware evidence, and corroboration strength.
 
@@ -33,6 +43,24 @@ hits, trace = index.query(query_embedding, now=now, min_timestamp=now - 30 * 864
 ```
 
 Every `QueryHit` exposes its score, cosine, recency, posterior reliability, support, contradiction and temporal/semantic address. `QueryTrace` exposes candidate pruning.
+
+### Quick demo: echo-chamber vs corroborated evidence
+
+Run the included zero-dependency demo ([`examples/rag_stale_vs_corroborated.py`](examples/rag_stale_vs_corroborated.py)):
+
+```bash
+PYTHONPATH=src python3 examples/rag_stale_vs_corroborated.py
+```
+
+Pure cosine similarity would rank `claim:echo` #1 (`1.000`), even though it is 60 days old, contradicted, and repeated only by 3 syndicated mirrors in the same `source_group`. ChronoWeave caps correlated mirrors to one source contribution and promotes the fresh, independently corroborated claim:
+
+```text
+Rank  Key                Score  Cosine  Recency  Reliab  Support
+----------------------------------------------------------------
+#1    claim:verified     0.859   0.940    0.996   0.818     3.50
+#2    claim:rumor        0.741   0.971    0.999   0.500     0.20
+#3    claim:echo         0.587   1.000    0.003   0.409     0.80
+```
 
 ## Scoring contract
 
@@ -92,9 +120,17 @@ Read [persistence semantics](docs/persistence.md) before production use.
 
 ## Installation
 
+Install the zero-dependency core directly from GitHub:
+
 ```bash
-git clone https://github.com/antofallea/chronoweave.git
-cd chronoweave
+pip install git+https://github.com/antofallea/ChronoWeave.git
+```
+
+Or clone for development and optional FAISS / benchmark extras:
+
+```bash
+git clone https://github.com/antofallea/ChronoWeave.git
+cd ChronoWeave
 python -m venv .venv
 # Windows: .venv\Scripts\activate
 # macOS/Linux: source .venv/bin/activate
@@ -104,6 +140,19 @@ python -m pip install -e ".[faiss,dev]"
 The core library has no mandatory third-party dependency. The `faiss` extra enables FAISS flat/HNSW backends and the full comparison benchmark.
 
 ## Verification and benchmark
+
+<p align="center">
+  <img src="results/benchmark_chart.png" alt="ChronoWeave v0.2 benchmark comparison against ExactEvidence, SemanticLSH, and FAISS post-filter" width="90%" />
+</p>
+
+Synthetic benchmark snapshot at **N = 8,000** items (full table in [`results/benchmark_summary.md`](results/benchmark_summary.md)):
+
+| Method | `trusted@1` | `topic@1` | `recall@10` | p50 (ms) | p95 (ms) | Speedup vs Exact |
+|---|---:|---:|---:|---:|---:|---:|
+| **ChronoWeave-LSH** | **0.979** | 0.995 | 0.210 | **0.057** | **0.081** | **31.58x** |
+| ExactEvidence | 1.000 | 1.000 | 1.000 | 1.811 | 2.869 | 1.00x |
+| SemanticLSH | 0.000 | 0.995 | 0.210 | 0.057 | 0.081 | 31.80x |
+| FaissFlatPostFilter | 1.000 | 1.000 | 0.866 | 2.156 | 3.035 | 0.84x |
 
 ```bash
 python -m unittest discover -s tests -v
@@ -121,6 +170,7 @@ The benchmark produces CSV, JSON and Markdown under `results/`. It compares nati
 - `src/chronoweave/evidence.py`: score and correlated-source aggregation law.
 - `src/chronoweave/persistence.py`: WAL and snapshot primitives.
 - `tests/`: unit, monotonicity, WAL/recovery, concurrency and optional FAISS tests.
+- `examples/`: runnable zero-dependency RAG & agent memory demonstrations.
 - `benchmarks/`: seeded benchmark runner.
 - `docs/`: architecture, formal model, persistence and reproducibility guides.
 - `paper/`: research paper source and generated deliverables.
