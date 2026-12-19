@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChronoWeave — Interactive Temporal &amp; Evidence-Aware Retrieval Playground</title>
+  <meta name="description" content="Interactive playground for ChronoWeave: pluggable vector index and zero-dependency MCP server combining semantic similarity, temporal recency, source reliability, and echo-chamber capping." />
+  <style>
+    :root {
+      --bg: #080d17;
+      --panel: #0f172a;
+      --panel-alt: #131f38;
+      --border: #1e293b;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #0c1f35 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 28px; }
+    .brand h1 { margin: 0; font-size: 2.1rem; letter-spacing: -0.02em; }
+    .brand p { margin: 6px 0 0; color: var(--muted); max-width: 640px; }
+    .cta-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px;
+      border-radius: 10px; font-weight: 600; text-decoration: none; font-size: 0.92rem;
+      border: 1px solid var(--border); background: var(--panel); color: var(--text);
+      transition: transform .12s ease, border-color .15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .btn.primary { background: linear-gradient(135deg, #0284c7, #22c55e); border: none; color: #041019; }
+    .grid { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: rgba(15, 23, 42, 0.92); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px;
+    }
+    .card h2 { margin: 0 0 14px; font-size: 1.05rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; }
+    .control { margin-bottom: 14px; }
+    .control label { display: flex; justify-content: space-between; font-size: 0.88rem; color: var(--muted); margin-bottom: 4px; }
+    .control label strong { color: var(--text); font-family: ui-monospace, SFMono-Regular, monospace; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 12px; background: var(--panel-alt); border-radius: 10px; border: 1px solid var(--border);
+      margin-top: 8px; font-size: 0.88rem;
+    }
+    .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .preset {
+      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel-alt); color: var(--text); font-size: 0.8rem; cursor: pointer;
+    }
+    .preset:hover, .preset.active { border-color: var(--accent); color: var(--accent); }
+    .claim {
+      background: var(--panel-alt); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; margin-bottom: 14px; transition: border-color .2s ease;
+    }
+    .claim.winner { border-color: var(--green); box-shadow: 0 0 0 1px rgba(34,197,94,0.25); }
+    .claim-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .rank-badge {
+      font-family: ui-monospace, monospace; font-weight: 700; font-size: 0.85rem;
+      padding: 3px 9px; border-radius: 999px; background: #1e293b; color: var(--text);
+    }
+    .claim.winner .rank-badge { background: rgba(34,197,94,0.18); color: var(--green); }
+    .score-num { font-family: ui-monospace, monospace; font-size: 1.35rem; font-weight: 800; color: var(--accent); }
+    .claim.winner .score-num { color: var(--green); }
+    .claim-text { margin: 8px 0 10px; font-size: 0.96rem; }
+    .claim-meta { font-size: 0.82rem; color: var(--muted); margin-bottom: 10px; }
+    .bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 560px) { .bars { grid-template-columns: repeat(2, 1fr); } }
+    .bar-box { background: #0a1120; padding: 8px 10px; border-radius: 8px; border: 1px solid #172136; }
+    .bar-label { font-size: 0.72rem; color: var(--muted); display: flex; justify-content: space-between; }
+    .bar-track { height: 6px; background: #1e293b; border-radius: 99px; margin-top: 6px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width .15s ease; }
+    .formula {
+      margin-top: 16px; padding: 12px 14px; background: #070c16; border: 1px solid var(--border);
+      border-radius: 10px; font-family: ui-monospace, monospace; font-size: 0.82rem; color: #cbd5e1;
+      overflow-x: auto;
+    }
+    .snippet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 22px; }
+    @media (max-width: 760px) { .snippet-grid { grid-template-columns: 1fr; } }
+    pre {
+      margin: 0; padding: 14px; background: #070c16; border: 1px solid var(--border);
+      border-radius: 10px; overflow-x: auto; font-size: 0.82rem; color: #e2e8f0;
+    }
+    .note { font-size: 0.84rem; color: var(--muted); margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>ChronoWeave Playground</h1>
+        <p>Live interactive simulation of ChronoWeave's 4-signal retrieval contract (semantic similarity, exponential recency, source-group-capped reliability, and corroboration strength).</p>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/antofallea/ChronoWeave" target="_blank" rel="noopener">★ Star on GitHub</a>
+        <a class="btn" href="https://github.com/antofallea/ChronoWeave/releases/tag/v0.3.0" target="_blank" rel="noopener">v0.3.0 + MCP Server</a>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Scoring Contract Controls</h2>
+        <div class="preset-row">
+          <button class="preset active" data-preset="default">ChronoWeave Default</button>
+          <button class="preset" data-preset="cosine">Pure Cosine (Baseline)</button>
+          <button class="preset" data-preset="strict">High-Trust Evidence</button>
+        </div>
+
+        <div class="control">
+          <label>Semantic weight (w_s) <strong id="val-ws">0.45</strong></label>
+          <input id="ws" type="range" min="0" max="1" step="0.05" value="0.45" />
+        </div>
+        <div class="control">
+          <label>Recency weight (w_t) <strong id="val-wt">0.15</strong></label>
+          <input id="wt" type="range" min="0" max="1" step="0.05" value="0.15" />
+        </div>
+        <div class="control">
+          <label>Reliability weight (w_e) <strong id="val-we">0.30</strong></label>
+          <input id="we" type="range" min="0" max="1" step="0.05" value="0.30" />
+        </div>
+        <div class="control">
+          <label>Support weight (w_c) <strong id="val-wc">0.10</strong></label>
+          <input id="wc" type="range" min="0" max="1" step="0.05" value="0.10" />
+        </div>
+        <div class="control">
+          <label>Recency half-life (days) <strong id="val-hl">7</strong></label>
+          <input id="hl" type="range" min="1" max="90" step="1" value="7" />
+        </div>
+        <div class="control">
+          <label>Echo-chamber mirrors on stale claim <strong id="val-mirrors">3</strong></label>
+          <input id="mirrors" type="range" min="1" max="20" step="1" value="3" />
+        </div>
+
+        <div class="toggle-row">
+          <span>Enforce <code>source_group</code> echo-chamber cap</span>
+          <input id="groupCap" type="checkbox" checked />
+        </div>
+
+        <div class="formula">
+score = (ws*sem + wt*rec + we*rel + wc*sup) / Σw<br/>
+recency = exp(-ln(2)/half_life * age)<br/>
+reliability = (S + 1) / (S + C + 2)<br/>
+support_strength = S / (S + 5)
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Live Ranking for Query: "What is the production API rate limit?"</h2>
+        <div id="results"></div>
+        <p class="note">
+          Try clicking <strong>Pure Cosine (Baseline)</strong> vs <strong>ChronoWeave Default</strong>, or cranking <strong>Echo-chamber mirrors</strong> up to 20 with <code>source_group</code> capping enabled vs disabled.
+        </p>
+      </section>
+    </div>
+
+    <div class="snippet-grid">
+      <div class="card">
+        <h2>Install in 1 Command (Zero Core Deps)</h2>
+        <pre><code>pip install git+https://github.com/antofallea/ChronoWeave.git</code></pre>
+      </div>
+      <div class="card">
+        <h2>Attach as Local MCP Server (Claude / Cursor / Codex)</h2>
+        <pre><code>{
+  "mcpServers": {
+    "chronoweave": {
+      "command": "chronoweave-mcp",
+      "args": ["--storage-path", "~/.chronoweave/mcp_state"]
+    }
+  }
+}</code></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PRIOR = 1.0;
+    const HALF_SAT = 5.0;
+
+    function getItems(mirrors, groupCap) {
+      const echoSupport = groupCap ? 0.8 : 0.8 * mirrors;
+      const echoContra = groupCap ? 1.6 : 1.6 * mirrors;
+      return [
+        {
+          key: "claim:verified",
+          text: "Current API limit is 600 req/min (official changelog + GitHub release notes)",
+          meta: "Age: 2 hours · 2 independent source_groups (vendor-docs + github-releases)",
+          cosine: 0.940,
+          ageDays: 2 / 24,
+          support: 3.5,
+          contradiction: 0.0,
+        },
+        {
+          key: "claim:rumor",
+          text: "Unconfirmed forum post claiming rate limit was completely removed",
+          meta: "Age: 10 min · 1 low-weight uncorroborated source (anon-forum)",
+          cosine: 0.971,
+          ageDays: 10 / 1440,
+          support: 0.2,
+          contradiction: 0.2,
+        },
+        {
+          key: "claim:echo",
+          text: "Outdated API limit is 100 req/min (republished across syndicated mirrors)",
+          meta: `Age: 60 days · ${mirrors} mirrors in 1 source_group (${groupCap ? "capped to 1 source" : "UN-CAPPED echo chamber!"})`,
+          cosine: 1.000,
+          ageDays: 60,
+          support: echoSupport,
+          contradiction: echoContra,
+        },
+      ];
+    }
+
+    function render() {
+      const ws = parseFloat(document.getElementById("ws").value);
+      const wt = parseFloat(document.getElementById("wt").value);
+      const we = parseFloat(document.getElementById("we").value);
+      const wc = parseFloat(document.getElementById("wc").value);
+      const hl = parseFloat(document.getElementById("hl").value);
+      const mirrors = parseInt(document.getElementById("mirrors").value, 10);
+      const groupCap = document.getElementById("groupCap").checked;
+
+      document.getElementById("val-ws").textContent = ws.toFixed(2);
+      document.getElementById("val-wt").textContent = wt.toFixed(2);
+      document.getElementById("val-we").textContent = we.toFixed(2);
+      document.getElementById("val-wc").textContent = wc.toFixed(2);
+      document.getElementById("val-hl").textContent = hl;
+      document.getElementById("val-mirrors").textContent = mirrors;
+
+      const totalW = Math.max(1e-9, ws + wt + we + wc);
+      const decay = Math.LN2 / hl;
+
+      const scored = getItems(mirrors, groupCap).map(item => {
+        const sem = Math.max(0, item.cosine);
+        const rec = Math.exp(-decay * item.ageDays);
+        const rel = (item.support + PRIOR) / (item.support + item.contradiction + 2 * PRIOR);
+        const sup = item.support / (item.support + HALF_SAT);
+        const score = (ws * sem + wt * rec + we * rel + wc * sup) / totalW;
+        return { ...item, sem, rec, rel, sup, score };
+      }).sort((a, b) => b.score - a.score);
+
+      const container = document.getElementById("results");
+      container.innerHTML = scored.map((it, idx) => `
+        <div class="claim ${idx === 0 ? "winner" : ""}">
+          <div class="claim-top">
+            <div><span class="rank-badge">#${idx + 1} · ${it.key}</span></div>
+            <div class="score-num">${it.score.toFixed(3)}</div>
+          </div>
+          <div class="claim-text">${it.text}</div>
+          <div class="claim-meta">${it.meta} · S=${it.support.toFixed(2)}, C=${it.contradiction.toFixed(2)}</div>
+          <div class="bars">
+            <div class="bar-box">
+              <div class="bar-label"><span>Cosine</span><strong>${it.sem.toFixed(3)}</strong></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${(it.sem*100).toFixed(1)}%;background:#38bdf8"></div></div>
+            </div>
+            <div class="bar-box">
+              <div class="bar-label"><span>Recency</span><strong>${it.rec.toFixed(3)}</strong></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${(it.rec*100).toFixed(1)}%;background:#22c55e"></div></div>
+            </div>
+            <div class="bar-box">
+              <div class="bar-label"><span>Reliability</span><strong>${it.rel.toFixed(3)}</strong></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${(it.rel*100).toFixed(1)}%;background:#a855f7"></div></div>
+            </div>
+            <div class="bar-box">
+              <div class="bar-label"><span>Support</span><strong>${it.sup.toFixed(3)}</strong></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${(it.sup*100).toFixed(1)}%;background:#f59e0b"></div></div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    const PRESETS = {
+      default: { ws: 0.45, wt: 0.15, we: 0.30, wc: 0.10, hl: 7 },
+      cosine:  { ws: 1.00, wt: 0.00, we: 0.00, wc: 0.00, hl: 7 },
+      strict:  { ws: 0.30, wt: 0.15, we: 0.40, wc: 0.15, hl: 14 },
+    };
+
+    document.querySelectorAll(".preset").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".preset").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = PRESETS[btn.dataset.preset];
+        document.getElementById("ws").value = p.ws;
+        document.getElementById("wt").value = p.wt;
+        document.getElementById("we").value = p.we;
+        document.getElementById("wc").value = p.wc;
+        document.getElementById("hl").value = p.hl;
+        render();
+      });
+    });
+
+    ["ws", "wt", "we", "wc", "hl", "mirrors", "groupCap"].forEach(id => {
+      document.getElementById(id).addEventListener("input", render);
+      document.getElementById(id).addEventListener("change", render);
+    });
+
+    render();
+  </script>
+</body>
+</html>

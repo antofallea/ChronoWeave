@@ -4,6 +4,9 @@
 
 
 <p align="left">
+  <a href="https://antofallea.github.io/ChronoWeave/">
+    <img src="https://img.shields.io/badge/Live_Playground-Try_in_Browser-0284c7?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live Interactive Playground" />
+  </a>
   <a href="https://github.com/antofallea/ChronoWeave/actions/workflows/ci.yml">
     <img src="https://img.shields.io/github/actions/workflow/status/antofallea/ChronoWeave/ci.yml?style=for-the-badge&label=CI&logo=githubactions" alt="CI" />
   </a>
@@ -123,6 +126,25 @@ ChronoWeave ships with a **zero-dependency stdio MCP server** (`chronoweave-mcp`
 ```
 
 Or run directly without installing the console script: `python -m chronoweave.mcp_server --storage-path ./memory`.
+
+## LangChain / RAG Retriever Adapter
+
+Use `ChronoWeaveRetriever` (`chronoweave.integrations`) as a drop-in retriever exposing `.invoke(query)` and `.get_relevant_documents(query)` with auditable score metadata (returns native `langchain_core.documents.Document` when `langchain-core` is installed, or a lightweight zero-dependency `RetrievedDocument` otherwise):
+
+```python
+from chronoweave import ChronoWeave, ChronoWeaveRetriever
+
+retriever = ChronoWeaveRetriever(ChronoWeave(dimension=256, backend="flat"), k=5)
+retriever.add_texts(
+    ["Current API limit is 600 req/min"],
+    keys=["doc:changelog"],
+    source_id="official-changelog",
+    source_group="vendor-docs",
+    support=2.5,
+)
+docs = retriever.invoke("What is the API limit?")
+print(docs[0].page_content, docs[0].metadata["score"])
+```
 
 ## Persistence and concurrent updates
 

@@ -10,6 +10,7 @@ from .backends import (
     faiss_available,
 )
 from .baseline import FlatCosineStore, FlatEvidenceStore, RandomHyperplaneLSHStore
+from .integrations import ChronoWeaveRetriever, RetrievedDocument
 from .mcp_server import ChronoWeaveMCPServer, hash_text_embedding
 from .store import ChronoWeave
 from .types import (
@@ -25,6 +26,7 @@ __all__ = [
     "BackendCandidate",
     "ChronoWeave",
     "ChronoWeaveMCPServer",
+    "ChronoWeaveRetriever",
     "EvidenceRecord",
     "FaissFlatBackend",
     "FaissHNSWBackend",
@@ -34,6 +36,7 @@ __all__ = [
     "QueryHit",
     "QueryTrace",
     "RandomHyperplaneLSHStore",
+    "RetrievedDocument",
     "ScoringWeights",
     "SourceEvidence",
     "TemporalLSHBackend",
