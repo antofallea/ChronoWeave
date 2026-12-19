@@ -46,4 +46,4 @@ __all__ = [
     "hash_text_embedding",
 ]
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"

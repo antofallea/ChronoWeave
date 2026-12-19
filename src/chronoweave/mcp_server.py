@@ -28,7 +28,7 @@ from .types import ScoringWeights
 
 PROTOCOL_VERSION = "2024-11-05"
 SERVER_NAME = "chronoweave-mcp"
-SERVER_VERSION = "0.3.0"
+SERVER_VERSION = "0.3.1"
 
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
 

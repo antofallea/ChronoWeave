@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "chronoweave"
-version = "0.3.0"
+version = "0.3.1"
 description = "A pluggable temporal-evidence vector index and zero-dependency MCP server for trustworthy AI retrieval and agent memory."
 requires-python = ">=3.10"
 license = {text = "MIT"}
