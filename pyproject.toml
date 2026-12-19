@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "chronoweave"
-version = "0.2.0"
-description = "A pluggable temporal-evidence vector index for trustworthy AI retrieval."
+version = "0.3.0"
+description = "A pluggable temporal-evidence vector index and zero-dependency MCP server for trustworthy AI retrieval and agent memory."
 requires-python = ">=3.10"
 license = {text = "MIT"}
 authors = [{name = "ChronoWeave contributors"}]
 readme = "README.md"
-keywords = ["rag", "retrieval", "vector-search", "faiss", "evidence", "temporal"]
+keywords = ["rag", "retrieval", "vector-search", "faiss", "evidence", "temporal", "mcp", "agent-memory"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
@@ -26,6 +26,9 @@ classifiers = [
 faiss = ["faiss-cpu>=1.12,<2"]
 dev = ["pytest>=8"]
 paper = ["Pillow>=10", "python-docx>=1.1", "reportlab>=4"]
+
+[project.scripts]
+chronoweave-mcp = "chronoweave.mcp_server:main"
 
 [project.urls]
 Homepage = "https://github.com/antofallea/chronoweave"

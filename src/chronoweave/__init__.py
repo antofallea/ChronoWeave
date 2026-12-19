@@ -10,6 +10,7 @@ from .backends import (
     faiss_available,
 )
 from .baseline import FlatCosineStore, FlatEvidenceStore, RandomHyperplaneLSHStore
+from .mcp_server import ChronoWeaveMCPServer, hash_text_embedding
 from .store import ChronoWeave
 from .types import (
     BackendCandidate,
@@ -23,6 +24,7 @@ from .types import (
 __all__ = [
     "BackendCandidate",
     "ChronoWeave",
+    "ChronoWeaveMCPServer",
     "EvidenceRecord",
     "FaissFlatBackend",
     "FaissHNSWBackend",
@@ -38,6 +40,7 @@ __all__ = [
     "VectorBackend",
     "create_backend",
     "faiss_available",
+    "hash_text_embedding",
 ]
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"

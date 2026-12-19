@@ -9,6 +9,7 @@
   </a>
   <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+" />
   <img src="https://img.shields.io/badge/Core_Deps-Zero-00c835?style=for-the-badge" alt="Zero Core Dependencies" />
+  <img src="https://img.shields.io/badge/MCP-Stdio_Server-7c3aed?style=for-the-badge" alt="MCP Server" />
   <a href="https://github.com/antofallea/ChronoWeave/releases">
     <img src="https://img.shields.io/github/v/release/antofallea/ChronoWeave?style=for-the-badge&color=0ea5e9" alt="Latest Release" />
   </a>
@@ -97,6 +98,32 @@ See [the formal specification](docs/formal_specification.md) for the aggregation
 
 The FAISS adapters follow FAISS's index/add/search model. `faiss-hnsw` prioritizes transparent correctness over update throughput, because its reference adapter rebuilds for mutations.
 
+## Model Context Protocol (MCP) Server for AI Agents
+
+ChronoWeave ships with a **zero-dependency stdio MCP server** (`chronoweave-mcp`) so Claude Desktop, Cursor, Windsurf, Codex, and other MCP clients can use temporal, source-corroborated memory locally with durable WAL persistence — no API keys or external vector DB required.
+
+**Exposed MCP tools:**
+- `remember` — store/update a claim or memory with `source_id`, `source_group`, `support`, `contradiction`, and timestamp.
+- `recall` — retrieve top-`k` memories ranked by semantic similarity + recency + reliability + corroboration with a full score trace.
+- `corroborate` — add independent supporting or contradicting evidence from another source onto an existing memory key.
+- `inspect` — inspect the full source-evidence ledger for a key.
+- `checkpoint` — sync concurrent writers and compact the WAL into an atomic snapshot.
+
+**Claude Desktop / Cursor / MCP client config (`mcpServers`):**
+
+```json
+{
+  "mcpServers": {
+    "chronoweave": {
+      "command": "chronoweave-mcp",
+      "args": ["--storage-path", "/path/to/chronoweave-memory"]
+    }
+  }
+}
+```
+
+Or run directly without installing the console script: `python -m chronoweave.mcp_server --storage-path ./memory`.
+
 ## Persistence and concurrent updates
 
 Pass `storage_path` to enable a durable JSONL WAL and atomic snapshot:
@@ -169,7 +196,8 @@ The benchmark produces CSV, JSON and Markdown under `results/`. It compares nati
 - `src/chronoweave/store.py`: query contract, source ledger, WAL integration and concurrency semantics.
 - `src/chronoweave/evidence.py`: score and correlated-source aggregation law.
 - `src/chronoweave/persistence.py`: WAL and snapshot primitives.
-- `tests/`: unit, monotonicity, WAL/recovery, concurrency and optional FAISS tests.
+- `src/chronoweave/mcp_server.py`: zero-dependency stdio MCP server (`chronoweave-mcp`) and deterministic text feature hasher.
+- `tests/`: unit, monotonicity, WAL/recovery, concurrency, MCP server, and optional FAISS tests.
 - `examples/`: runnable zero-dependency RAG & agent memory demonstrations.
 - `benchmarks/`: seeded benchmark runner.
 - `docs/`: architecture, formal model, persistence and reproducibility guides.
