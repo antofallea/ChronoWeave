@@ -19,6 +19,8 @@
   <img src="https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge" alt="MIT License" />
 </p>
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-antofallea-chronoweave-fdc89d42/badge.svg)](https://www.tensorblock.co/mcp/servers/github-antofallea-chronoweave-fdc89d42)
+
 **ChronoWeave is a pluggable vector index for AI retrieval where similarity is not enough.** It ranks normalized embeddings with explicit, auditable contributions from semantic similarity, temporal freshness, source-aware evidence, and corroboration strength.
 
 It is aimed at RAG, agent memory, fact-sensitive retrieval and continual systems where a newer or more similar item should not automatically outrank a corroborated source.
