@@ -21,6 +21,30 @@
 
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-antofallea-chronoweave-fdc89d42/badge.svg)](https://www.tensorblock.co/mcp/servers/github-antofallea-chronoweave-fdc89d42)
 
+<p align="left">
+  <a href="https://github.com/TeleAI-UAGI/Awesome-Agent-Memory">
+    <img src="https://img.shields.io/badge/Listed_In-Awesome_Agent_Memory_(TeleAI)-00c835?style=flat-square&logo=awesomelists&logoColor=white" alt="TeleAI Awesome Agent Memory" />
+  </a>
+  <a href="https://github.com/tfatykhov/awesome-agent-memory/pull/68">
+    <img src="https://img.shields.io/badge/Listed_In-Awesome_Agent_Memory_(tfatykhov)-16a34a?style=flat-square&logo=awesomelists&logoColor=white" alt="tfatykhov awesome-agent-memory" />
+  </a>
+  <a href="https://github.com/TensorBlock/awesome-mcp-servers/pull/10868">
+    <img src="https://img.shields.io/badge/Listed_In-TensorBlock_Awesome_MCP-7c3aed?style=flat-square&logo=awesomelists&logoColor=white" alt="TensorBlock awesome-mcp-servers" />
+  </a>
+  <a href="https://github.com/abordage/awesome-mcp/pull/475">
+    <img src="https://img.shields.io/badge/Listed_In-abordage_Awesome_MCP-0284c7?style=flat-square&logo=awesomelists&logoColor=white" alt="abordage awesome-mcp" />
+  </a>
+  <a href="https://github.com/AIAnytime/Awesome-MCP-Servers/pull/1310">
+    <img src="https://img.shields.io/badge/Listed_In-AIAnytime_Awesome_MCP-0ea5e9?style=flat-square&logo=awesomelists&logoColor=white" alt="AIAnytime Awesome-MCP-Servers" />
+  </a>
+  <a href="https://github.com/mcpHQ/awesome-mcp-servers/pull/1841">
+    <img src="https://img.shields.io/badge/Listed_In-mcpHQ_Awesome_MCP-f59e0b?style=flat-square&logo=awesomelists&logoColor=black" alt="mcpHQ awesome-mcp-servers" />
+  </a>
+  <a href="https://github.com/Sagargupta16/awesome-mcp-servers/pull/1418">
+    <img src="https://img.shields.io/badge/Listed_In-Sagargupta16_Awesome_MCP-10b981?style=flat-square&logo=awesomelists&logoColor=white" alt="Sagargupta16 awesome-mcp-servers" />
+  </a>
+</p>
+
 **ChronoWeave is a pluggable vector index for AI retrieval where similarity is not enough.** It ranks normalized embeddings with explicit, auditable contributions from semantic similarity, temporal freshness, source-aware evidence, and corroboration strength.
 
 It is aimed at RAG, agent memory, fact-sensitive retrieval and continual systems where a newer or more similar item should not automatically outrank a corroborated source.
